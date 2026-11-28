@@ -8,7 +8,7 @@
  *   Ask       Scoutbot answers from the post: POST /api/scoutbot/artifact-ask
  *   React     to the owner's session (POST /api/sessions/reply), else as a successor task
  *   Done/Drop the runtime's work move, held for undo (pending-moves.ts)
- *   Hide      out of the Feed and Home until it has something newer; the work is unchanged (feed-hides.ts)
+ *   Mark as seen  out of the Feed and Home until it has something newer; the work is unchanged (feed-hides.ts)
  *   Open      the session, the pull request, the study
  *
  * Each action says how it went in one line under the strip.
@@ -243,7 +243,7 @@ export function PostActions({ post, detail = null, navigate, ref, sheet = false 
             <button type="button" className="pa-act s-ds-act" aria-expanded={panel === "ask"} onClick={() => toggle("ask")}>Ask<Key k={ACTION_KEY.ask} /></button>
             <button type="button" className="pa-act s-ds-act" aria-expanded={panel === "react"} onClick={() => toggle("react")}>React<Key k={ACTION_KEY.react} /></button>
             {actions.drop ? <button type="button" className="pa-act s-ds-act" onClick={() => move("drop")}>Drop<Key k={ACTION_KEY.drop} /></button> : null}
-            <button type="button" className="pa-act s-ds-act" aria-label="Hide until something new happens" onClick={hide}>Hide<Key k={ACTION_KEY.hide} /></button>
+            <button type="button" className="pa-act s-ds-act" title="Gone until something new happens" onClick={hide}>Mark as seen<Key k={ACTION_KEY.hide} /></button>
           </span>
           {actions.open.length ? (
             <span className="pa-open">
@@ -328,10 +328,10 @@ export function PostActions({ post, detail = null, navigate, ref, sheet = false 
   );
 }
 
-/** A Hide button for a row that has no PostActions: the same move, in the same style. */
+/** A Mark as seen button for a row that has no PostActions: the same move, in the same style. */
 export function HideAct({ id, at, title }: { id: string; at: number; title: string }) {
   return (
-    <button type="button" className="pa-act" onClick={() => hideItem({ id, at, title })}>Hide</button>
+    <button type="button" className="pa-act" title="Gone until something new happens" onClick={() => hideItem({ id, at, title })}>Mark as seen</button>
   );
 }
 
@@ -344,7 +344,7 @@ function clip(title: string): string {
   return title.length > 60 ? `${title.slice(0, 59)}…` : title;
 }
 
-/** The undo line for Done, Drop and Hide, and a move or hide that did not go through. One per page. */
+/** The undo line for Done, Drop and Mark as seen, and a move or hide that did not go through. One per page. */
 export function MoveToast() {
   const moves = useHeldMoves();
   const hidden = useRecentHide();
@@ -355,12 +355,12 @@ export function MoveToast() {
       <div className="pa-toast" role="status" data-state={hidden.state}>
         {hidden.state === "failed" ? (
           <>
-            <span>Not hidden: {hidden.error}</span>
+            <span>Not marked as seen: {hidden.error}</span>
             <button type="button" className="pa-toastAct" onClick={closeHideFailure}>Close</button>
           </>
         ) : (
           <>
-            <span>Hidden: {clip(hidden.title)}</span>
+            <span>Seen: {clip(hidden.title)}</span>
             <button type="button" className="pa-toastAct" onClick={() => undoHide()}>Undo<kbd className="pa-key pa-key--on" aria-hidden>u</kbd></button>
           </>
         )}

@@ -10,7 +10,7 @@ test("Open in Chat carries both opaque IDs, not a channel's latest messages", ()
   const html = render(head);
   expect(html).toContain('href="/c/chat%2Fone?workId=work%3Fx%26y"');
   expect(html).toContain("Open in Chat");
-  expect(html).not.toMatch(/textarea|<button|>Ship|>Hide|>React|>Continue/);
+  expect(html).not.toMatch(/textarea|<button|>Ship|>Mark as seen|>React|>Continue/);
 });
 test("a standalone post can only offer its qualified recorded session", () => {
   expect(render({ ...head, conversationId: null })).toContain('href="/sessions/session%3Acodex%3Aoriginal%2Fturn"');
