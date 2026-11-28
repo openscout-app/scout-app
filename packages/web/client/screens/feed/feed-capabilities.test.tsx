@@ -81,10 +81,10 @@ test("one FeedStream switches between read-only and full actions without a rebui
 
     await draw({ readOnly: false });
     expect(buttons()).toEqual(expect.arrayContaining([
-      expect.stringMatching(/^Continue/), expect.stringMatching(/^Ship it/), expect.stringMatching(/^Hide/),
+      expect.stringMatching(/^Continue/), expect.stringMatching(/^Ship it/), expect.stringMatching(/^Mark as seen/),
     ]));
     expect(window.document.querySelector('.fd-moves .s-ds-btn[data-tier="primary"]')?.textContent).toMatch(/^Continue/);
-    expect(window.document.querySelector(".fd-moves .pa-quiet")?.textContent).toContain("Hide");
+    expect(window.document.querySelector(".fd-moves .pa-quiet")?.textContent).toContain("Mark as seen");
     expect(window.document.querySelector('a[href="/sessions/turn%2F1"]')?.textContent).toBe("Session");
     expect(window.document.querySelector(".fd-handoff")).toBeNull();
     expect(sockets.map(socket => socket.url)).toEqual(["wss://example.test/ws/events"]);
@@ -120,5 +120,5 @@ test("a standalone FeedItem inherits its provider and a closer override wins", (
   expect(html.match(/Open in Chat/g)).toHaveLength(1);
   expect(html.match(/>Continue/g)).toHaveLength(1);
   expect(html.match(/>Ship it/g)).toHaveLength(1);
-  expect(html.match(/>Hide/g)).toHaveLength(1);
+  expect(html.match(/>Mark as seen/g)).toHaveLength(1);
 });

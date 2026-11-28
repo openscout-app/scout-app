@@ -129,7 +129,9 @@ export type FeedCommand = "next" | "prev" | "open" | "primary" | "continue" | "a
 
 const KEYS: Record<string, FeedCommand> = {
   j: "next", ArrowDown: "next", k: "prev", ArrowUp: "prev", Enter: "open",
-  p: "primary", c: "continue", a: "ask", r: "react", d: "done", x: "drop", h: "hide", u: "undo",
+  p: "primary", c: "continue", a: "ask", r: "react", d: "done", x: "drop", s: "hide", u: "undo",
+  // Mark as seen was Hide; its old key still works.
+  h: "hide",
 };
 
 /** The command a plain key press runs; modified keys belong to the shell. */
@@ -139,7 +141,7 @@ export function feedCommand(event: Pick<KeyboardEvent, "key" | "metaKey" | "ctrl
 }
 
 /** The key that runs each action, shown as a hint on hover or focus. */
-export const ACTION_KEY: Partial<Record<FeedCommand, string>> = { primary: "p", continue: "c", ask: "a", react: "r", done: "d", drop: "x", hide: "h" };
+export const ACTION_KEY: Partial<Record<FeedCommand, string>> = { primary: "p", continue: "c", ask: "a", react: "r", done: "d", drop: "x", hide: "s" };
 
 /** Whether the post allows a command; navigation and undo always do. */
 export function allows(actions: PostActionSet, command: FeedCommand): boolean {
