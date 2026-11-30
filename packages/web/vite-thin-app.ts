@@ -14,10 +14,21 @@ import {
 
 const webDir = dirname(fileURLToPath(import.meta.url));
 const requireFromWeb = createRequire(import.meta.url);
-const webNodeModules = resolve(webDir, "node_modules");
 
 function resolveFromWeb(id: string): string {
   return requireFromWeb.resolve(id, { paths: [webDir] });
+}
+
+/**
+ * The installed folder of a package, found the way Node finds it from this file: the workspace
+ * copy in this repository, or the hoisted copy when an app installs scout-app as a dependency.
+ */
+function packageDirFromWeb(name: string): string | undefined {
+  try {
+    return dirname(resolveFromWeb(`${name}/package.json`));
+  } catch {
+    return undefined;
+  }
 }
 
 export interface ScoutThinViteOptions {
@@ -54,9 +65,13 @@ function scoutBootSkeletonPlugin(product: string, variant: ScoutSkeletonVariant,
 }
 
 export function scoutAppResolveAliases(): Record<string, string> {
+  const packageAliases: Record<string, string> = {};
+  for (const name of ["react", "react-dom", "@hudsonkit/arc"]) {
+    const dir = packageDirFromWeb(name);
+    if (dir) packageAliases[name] = dir;
+  }
   return {
-    "react": resolve(webNodeModules, "react"),
-    "react-dom": resolve(webNodeModules, "react-dom"),
+    ...packageAliases,
     "@hudsonkit/app-shell": resolveFromWeb("hudsonkit/app-shell"),
     "@hudsonkit/shell": resolveFromWeb("hudsonkit/shell"),
     "@hudsonkit/chrome": resolveFromWeb("hudsonkit/chrome"),
@@ -68,7 +83,6 @@ export function scoutAppResolveAliases(): Record<string, string> {
     "hudsonkit/theme": resolveFromWeb("hudsonkit/theme"),
     "@hudsonkit/styles/tokens.css": resolveFromWeb("hudsonkit/styles/tokens.css"),
     "@hudsonkit/styles": resolveFromWeb("hudsonkit/styles"),
-    "@hudsonkit/arc": resolve(webNodeModules, "@hudsonkit/arc"),
     "@hudsonkit": resolveFromWeb("hudsonkit"),
   };
 }
