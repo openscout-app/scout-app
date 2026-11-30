@@ -32,7 +32,7 @@
   },
   "dependencies": {
     "@base-ui-components/react": "1.0.0-rc.0",
-    "@openscout/agent-sessions": "file:./vendor/agent-sessions-0.5.4.tgz",
+    "@openscout/agent-sessions": "https://raw.githubusercontent.com/openscout-app/scout-app/f1c62d0280aa7cb1ba0aad15e74b098e0253b730/vendor/agent-sessions-0.5.4.tgz",
     "@openscout/protocol": "0.5.4",
     "@openscout/scout": "0.5.4",
     "@shikijs/langs": "4.3.1",
