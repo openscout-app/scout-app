@@ -243,7 +243,7 @@ export function PostActions({ post, detail = null, navigate, ref, sheet = false 
             <button type="button" className="pa-act s-ds-act" aria-expanded={panel === "ask"} onClick={() => toggle("ask")}>Ask<Key k={ACTION_KEY.ask} /></button>
             <button type="button" className="pa-act s-ds-act" aria-expanded={panel === "react"} onClick={() => toggle("react")}>React<Key k={ACTION_KEY.react} /></button>
             {actions.drop ? <button type="button" className="pa-act s-ds-act" onClick={() => move("drop")}>Drop<Key k={ACTION_KEY.drop} /></button> : null}
-            <button type="button" className="pa-act s-ds-act" title="Gone until something new happens" onClick={hide}>Mark as seen<Key k={ACTION_KEY.hide} /></button>
+            <button type="button" className="pa-act s-ds-act" data-move="hide" title="Gone until something new happens" onClick={hide}>Mark as seen<Key k={ACTION_KEY.hide} /></button>
           </span>
           {actions.open.length ? (
             <span className="pa-open">
