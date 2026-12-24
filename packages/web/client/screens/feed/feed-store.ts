@@ -55,6 +55,13 @@ export function mergeFeed(state: FeedState, res: FeedResponse): FeedState {
   };
 }
 
+/** What is shown, less some posts; the days keep their ids, and a missing post is skipped when drawn. */
+export function withoutPosts(state: FeedState, ids: readonly string[]): FeedState {
+  const posts = new Map(state.posts);
+  for (const id of ids) posts.delete(id);
+  return { ...state, posts };
+}
+
 /** An older page, appended after the days already held. */
 export function appendPage(state: FeedState, res: FeedResponse): FeedState {
   const posts = new Map(state.posts);
