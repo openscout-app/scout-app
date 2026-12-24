@@ -22,7 +22,7 @@ import { FLEET_EVENT_KINDS, matchesKinds } from "../../lib/broker-event-kinds.ts
 import type { FeedPostHead, FeedResponse, FeedViewId } from "../../../shared/api/feed.ts";
 import type { FeedSources } from "../../../shared/api/feed-sources.ts";
 import { isEditableTarget, isModalShortcutContext } from "../../lib/keyboard-nav-core.ts";
-import { appendPage, dayDate, dayLabel, emptyFeed, feedPath, mergeFeed, refillDay, type FeedState } from "./feed-store.ts";
+import { appendPage, dayDate, dayLabel, emptyFeed, feedPath, mergeFeed, refillDay, withoutPosts, type FeedState } from "./feed-store.ts";
 import { collectWaitingPosts, foldInventoryLabel, isVisualOrShippedResult, partitionDayPosts } from "./attention-model.ts";
 import { GitHubCatchUp } from "./GitHubCatchUp.tsx";
 import { mergedDays, sourcePostsByDay, type SourcePost } from "./source-model.ts";
@@ -291,6 +291,8 @@ function FeedStreamView({ navigate, sources, exclude, embedded = false, layout =
   const pendingHides = usePendingHides();
   const held = new Set([...hiddenPosts(useHeldMoves()), ...pendingHides]);
   const hidden = exclude?.size ? new Set([...held, ...exclude]) : held;
+  const removedNow = useRef<ReadonlySet<string>>(held);
+  removedNow.current = held;
   const [focusedId, setFocusedId] = useState<string | null>(null);
   const steady = useRef<{ lens: string; painted: boolean; days: Map<string, { input: string; out: ReturnType<typeof steadyDay> }>; animated: Set<string> }>({ lens: "", painted: false, days: new Map(), animated: new Set() });
   // The last head each shown post had, so a note can still name it after it left.
@@ -334,6 +336,14 @@ function FeedStreamView({ navigate, sources, exclude, embedded = false, layout =
     hold(id, null, false);
     setSizes((m) => { const next = new Map(m); next.delete(id); return next; });
   }, [hold]);
+  // A post the operator removed is closed too: if it comes back (Undo, a refusal, something new), it comes back
+  // at its place's size, not open.
+  useEffect(() => {
+    const gone = [...sizes.keys()].filter((id) => removedNow.current.has(id));
+    if (!gone.length) return;
+    opened.current = opened.current.filter((id) => !gone.includes(id));
+    setSizes((m) => { const next = new Map(m); for (const id of gone) next.delete(id); return next; });
+  });
   useLayoutEffect(() => {
     const held = anchor.current;
     anchor.current = null;
@@ -419,7 +429,13 @@ function FeedStreamView({ navigate, sources, exclude, embedded = false, layout =
       latest.current = next;
       const shown = shownRef.current;
       if (!heldNow.current || shown.version < 0 || shown.view !== next.view) apply(next);
-      else addToPile(arrivalsBetween(shown.posts, next.posts));
+      else {
+        addToPile(arrivalsBetween(shown.posts, next.posts));
+        // The hand holds the stream still, but not what the operator removed: once the server has dropped it, the
+        // store stops holding it out (feed-hides.ts), so it leaves what is shown now, or it would come back.
+        const gone = [...removedNow.current].filter((id) => shown.posts.has(id) && !next.posts.has(id));
+        if (gone.length) setFeed(withoutPosts(shown, gone));
+      }
       setFailed(false);
     } catch (error) {
       // 304: nothing moved. A failed refresh keeps what is shown; only a first load that fails says so.
