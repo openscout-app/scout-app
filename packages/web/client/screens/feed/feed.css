@@ -389,11 +389,8 @@
   border: 1px solid var(--scout-line);
   border-radius: var(--radius-pill);
   color: var(--fd-faint);
-  font-family: var(--hud-font-mono);
-  font-size: 10px;
-  letter-spacing: 0.04em;
+  font-size: 11px;
   line-height: 16px;
-  text-transform: uppercase;
   white-space: nowrap;
 }
 .fd-prLine[data-state="open"] .fd-prState { border-color: color-mix(in srgb, var(--green) 36%, transparent); background: color-mix(in srgb, var(--green) 8%, transparent); color: var(--green); }
@@ -433,11 +430,7 @@
   padding: 10px 0;
   border: 1px dashed var(--scout-line-strong, var(--scout-line));
   border-radius: var(--radius-md);
-  font-family: var(--hud-font-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
   text-align: center;
-  text-transform: uppercase;
 }
 
 /* ── M's moves ─────────────────────────────────────────────────────── */
