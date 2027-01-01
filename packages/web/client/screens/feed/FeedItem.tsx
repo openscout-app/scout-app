@@ -174,7 +174,7 @@ export function FeedItem({ post, navigate, size: controlled, onSize, defaultSize
         aria-hidden={!live || undefined}
       >
         <div className="fd-postBody">
-          <PlateHead post={post} />
+          <PlateHead post={post} dismiss={live && !lit && !readOnly} />
           {lit && post.line ? <p className="fd-line">{post.line.text}</p> : null}
           {large ? <Lead post={post} onOpen={flip} /> : null}
           {title || caption || !decision ? (

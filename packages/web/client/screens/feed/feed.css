@@ -111,14 +111,19 @@
   grid-template-areas: "body body" "primary strip";
   align-items: center;
   gap: 4px 0;
-  padding: var(--space-3xl) 0 var(--space-xs);
-  border-bottom: 1px solid var(--scout-line);
+  position: relative;
+  /* Room inside the row, so the hover wash has an edge around the words; the negative margin keeps the words on
+     the column, and the rule under the row is drawn at the column, not at the wash. */
+  margin-inline: calc(-1 * var(--fd-pad-x));
+  padding: var(--space-3xl) var(--fd-pad-x) var(--space-xs);
   outline: none;
   transition: background-color 150ms var(--fd-ease), box-shadow 150ms var(--fd-ease);
 }
+.fd-post { --fd-pad-x: var(--space-lg, 16px); }
+.fd-post::after { content: ""; position: absolute; inset: auto var(--fd-pad-x) 0; border-bottom: 1px solid var(--scout-line); pointer-events: none; }
 .fd-post[data-large] { padding-top: 20px; }
-/* Focus: the accent strip sits just outside the rail, so nothing in the post moves. */
-.fd-post[data-focused] { box-shadow: -12px 0 0 -10px var(--accent); }
+/* Focus: an accent strip on the row's square left edge, inside it, so nothing in the post moves. */
+.fd-post[data-focused] { box-shadow: inset 2px 0 0 var(--accent); }
 .fd-postBody { grid-area: body; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .fd-post:is([data-size="m"], [data-size="l"]) .fd-postBody > :not(.fd-plateHead) { margin-left: var(--fd-indent); }
 .fd-post > .pa-primary { justify-content: flex-start; }
@@ -163,7 +168,29 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.fd-plateAt { flex: none; margin-left: auto; padding-left: 12px; color: var(--fd-faint); font-family: var(--hud-font-mono); font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* When, beside who and where, as a stream reads it: "· 2h". The full time is on hover. */
+.fd-plateAt { flex: none; color: var(--fd-faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fd-plateAt::before { content: "·"; margin-right: 8px; }
+/* The X that marks the post as seen, at the head's right; it replaces Mark as seen in the moves. It takes an implicit
+   third column, so whatever sizes the plate's column (a wider harness badge) still does. */
+.fd-plateX {
+  grid-column: 3;
+  grid-row: 1;
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: -4px -4px -4px 8px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--fd-faint);
+  cursor: pointer;
+}
+.fd-plateX:hover { background: var(--fd-wash); color: var(--fd-ink); }
+.fd-plateX:focus-visible { outline: 1px solid var(--fd-ink); outline-offset: 1px; }
+.fd-post:has(.fd-plateX) > .fd-moves [data-move="hide"] { display: none; }
 
 /* Why it waits, at the right where the time would be. */
 .fd-plateName > .fd-waitBadge {

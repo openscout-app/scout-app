@@ -12,6 +12,7 @@ import { moveWords, type FeedMove } from "../../../shared/api/feed-moves.ts";
 import type { Route } from "../../lib/types.ts";
 import type { FeedAgent, FeedChange, FeedDiffStat, FeedLead, FeedLive, FeedPostDetail, FeedPostHead, FeedPr } from "../../../shared/api/feed.ts";
 import { postKind } from "./source-model.ts";
+import { hideItem } from "./feed-hides.ts";
 import { shownLead } from "./feed-store.ts";
 import { isWaitingOnYou, waitingReasonLabel } from "./attention-model.ts";
 import { LiveDot, Mark as SourceMark, PostHead, WaitsDot } from "./sources.tsx";
@@ -73,6 +74,7 @@ export const G = {
   chevron: "M6 4l4 4-4 4",
   page: "M2.5 3.5h11v9h-11zM2.5 6h11",
   flag: "M4 13.5V2.5M4 3h7.5L10 5.75l1.5 2.75H4",
+  close: "M4.5 4.5l7 7M11.5 4.5l-7 7",
 };
 
 export const STATE_LABEL: Record<FeedPr["state"], string> = { merged: "merged", open: "in review", draft: "draft", closed: "closed" };
@@ -341,7 +343,19 @@ function folderName(cwd: string | null): string | null {
  * A post's head: harness monogram, agent name, repo/thread context pill,
  * explicit wait cue when waiting on the operator, and timestamp.
  */
-export function PlateHead({ post }: { post: FeedPostHead }) {
+/** When a post was made, as a stream says it: "now", "12m", "3h" within a day, then the date ("Nov 26"). */
+export function postWhen(ts: number, nowMs = Date.now()): string {
+  if (nowMs - ts < 86_400_000) return timeAgo(ts, nowMs);
+  const d = new Date(ts);
+  const year = d.getFullYear() !== new Date(nowMs).getFullYear();
+  return d.toLocaleDateString(undefined, year ? { month: "short", day: "numeric", year: "numeric" } : { month: "short", day: "numeric" });
+}
+
+/**
+ * Who, where and when on one line, read left to right ("seneca-20 · scout-apps · 2h"), and with `dismiss` an X at
+ * the right that marks the post as seen: it leaves until something newer happens (feed-hides.ts).
+ */
+export function PlateHead({ post, dismiss = false }: { post: FeedPostHead; dismiss?: boolean }) {
   const live = post.lead.kind === "live";
   const where = post.thread ?? folderName(post.owner.cwd);
   const milestone = postKind(post) === "milestone";
@@ -364,10 +378,16 @@ export function PlateHead({ post }: { post: FeedPostHead }) {
               <span className="fd-waitAge">· {timeAgo(post.at)}</span>
             </span>
           ) : (
-            <time className="fd-plateAt" dateTime={new Date(post.at).toISOString()}>{clock(post.at)}</time>
+            <time className="fd-plateAt" dateTime={new Date(post.at).toISOString()} title={new Date(post.at).toLocaleString()}>{postWhen(post.at)}</time>
           )}
         </span>
       </span>
+      {dismiss ? (
+        <button type="button" className="fd-plateX" aria-label={`Mark as seen: ${post.title}`} title="Mark as seen"
+          onClick={(event) => { event.stopPropagation(); hideItem({ id: post.id, at: post.at, title: post.title }); }}>
+          <Glyph d={G.close} size={14} />
+        </button>
+      ) : null}
     </div>
   );
 }
